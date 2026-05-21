@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Always – Test de vitesse Internet</title>
+    <meta name="description" content="Testez la vitesse de votre connexion internet gratuitement avec Always. Mesurez le débit de téléchargement en Mbps, comprenez vos résultats et optimisez votre réseau.">
+    <link rel="icon" type="image/png" href="/icon-192.png?v=2">
+    <link rel="apple-touch-icon" href="/icon-192.png?v=2">
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7706544583815670"
+     crossorigin="anonymous"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JWCN5ZE3FX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-JWCN5ZE3FX');
+    </script>
+
+    <!-- Google Search Console Verification -->
+    <meta name="google-site-verification" content="8W7DJvh9zNCNQpDYMmD6PoX1GxzwP0oB36jFlsKaHG0" />
+    
+    <!-- PWA: Liens requis -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#E53935">
+
+    <!-- SEO: Données structurées pour le Logo (Google Search) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Always",
+      "url": "https://www.votre-domaine.com", 
+      "logo": "https://www.votre-domaine.com/icon-192.png",
+      "description": "Outils intelligents pour tester et analyser la vitesse de votre connexion internet."
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E53935',
+                        primaryDark: '#C62828',
+                        primaryLight: '#FF5252',
+                        accent: '#FF1744',
+                        surface: '#F8F9FA',
+                        card: '#FFFFFF',
+                        border: '#E8EAED',
+                        muted: '#6B7280',
+                        dark: '#1A1A2E'
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        body: ['DM Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+               :root {
+            --primary: #E53935;
+            --primary-dark: #C62828;
+            --primary-light: #FF5252;
+            --accent: #FF1744;
+            --surface: #F8F9FA;
+            --card: #FFFFFF;       
+            --border: #E8EAED;     
+            --muted: #6B7280;
+            --dark: #1A1A2E;
+            --glow-color: rgba(229, 57, 53, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        .bg-main {
+            background: 
+                radial-gradient(ellipse at 30% 0%, rgba(229, 57, 53, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 100%, rgba(229, 57, 53, 0.04) 0%, transparent 40%),
+                linear-gradient(180deg, #F8F9FA 0%, #FFFFFF 100%);
+        }
+        .grid-pattern {
+            background-image: 
+                linear-gradient(rgba(229, 57, 53, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(229, 57, 53, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+
+        /* Speed Gauge */
+        .speed-gauge-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .speed-gauge-container { width: 320px; height: 320px; }
+        }
+        .gauge-track { stroke: var(--border); fill: none; stroke-width: 10; stroke-linecap: round; }
+        .gauge-progress {
+            fill: none; stroke-width: 10; stroke-linecap: round;
+            transform: rotate(-135deg); transform-origin: center;
+            transition: stroke-dashoffset 0.15s ease-out, stroke 0.3s ease;
+        }
+        .gauge-glow { filter: drop-shadow(0 0 12px rgba(229, 57, 53, 0.5)); }
+
+        /* Needle */
+        .speed-needle {
+            position: absolute; bottom: 50%; left: 50%; width: 4px; height: 45%;
+            margin-left: -2px; margin-bottom: -5%; transform-origin: bottom center;
+            transform: rotate(-135deg); transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10; pointer-events: none;
+        }
+        .speed-needle::before {
+            content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 8px solid transparent;
+            border-right: 8px solid transparent; border-bottom: 20px solid var(--dark);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+        .speed-needle::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+            width: 20px; height: 20px; background: linear-gradient(135deg, #2D3748 0%, #1A202C 100%);
+            border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        /* Glow */
+        .gauge-glow-container {
+            position: absolute; inset: -20px; border-radius: 50%; pointer-events: none;
+            transition: box-shadow 0.5s ease, background 0.5s ease; z-index: 0;
+        }
+        .gauge-glow-container.speed-slow { box-shadow: 0 0 40px rgba(239, 68, 68, 0.3), 0 0 80px rgba(239, 68, 68, 0.15), inset 0 0 40px rgba(239, 68, 68, 0.05); }
+        .gauge-glow-container.speed-medium { box-shadow: 0 0 40px rgba(245, 158, 11, 0.3), 0 0 80px rgba(245, 158, 11, 0.15), inset 0 0 40px rgba(245, 158, 11, 0.05); }
+        .gauge-glow-container.speed-fast { box-shadow: 0 0 40px rgba(16, 185, 129, 0.3), 0 0 80px rgba(16, 185, 129, 0.15), inset 0 0 40px rgba(16, 185, 129, 0.05); }
+        .gauge-glow-container.speed-excellent { box-shadow: 0 0 50px rgba(16, 185, 129, 0.4), 0 0 100px rgba(16, 185, 129, 0.2), inset 0 0 50px rgba(16, 185, 129, 0.08); }
+        .gauge-glow-container.testing { animation: glowPulse 1.5s ease-in-out infinite; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.4); opacity: 0; } }
+        @keyframes needleBounce { 0%, 100% { transform: rotate(-135deg); } 50% { transform: rotate(-130deg); } }
+        @keyframes glowPulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+        .animate-fade-in { animation: fadeInUp 0.5s ease forwards; }
+        .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .needle-idle { animation: needleBounce 3s ease-in-out infinite; }
+
+        /* Button */
+        .btn-primary {
+            display: inline-block; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white; font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+            padding: 16px 40px; border-radius: 14px; border: none; cursor: pointer;
+            transition: all 0.25s ease; box-shadow: 0 4px 20px rgba(229, 57, 53, 0.35);
+            position: relative; overflow: hidden;
+        }
+        .btn-primary::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+            transform: translateX(-100%); transition: transform 0.4s ease;
+        }
+        .btn-primary:hover::after { transform: translateX(100%); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(229, 57, 53, 0.45); }
+        .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(229, 57, 53, 0.3); }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none !important; }
+
+        /* PWA Buttons */
+        .pwa-btn { background-color: var(--primary); color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer; transition: background 0.2s; display: none; align-items: center; gap: 6px; }
+        .pwa-btn:hover { background-color: var(--primary-dark); }
+        .btn-update { background-color: #10B981; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer; transition: background 0.2s; display: none; align-items: center; gap: 6px; }
+        .btn-update:hover { background-color: #059669; }
+
+        /* Cards */
+        .card { background: var(--card); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04); transition: all 0.3s ease; }
+        .card:hover { box-shadow: 0 8px 40px rgba(229, 57, 53, 0.08); }
+        .result-card { background: linear-gradient(135deg, rgba(229, 57, 53, 0.04) 0%, rgba(255, 255, 255, 1) 100%); border: 1px solid rgba(229, 57, 53, 0.1); }
+        .speed-value {
+            font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            line-height: 1; transition: all 0.2s ease;
+        }
+        @media (min-width: 640px) { .speed-value { font-size: 4rem; } }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+        .status-dot.active { animation: pulse-ring 1.5s ease-out infinite; }
+        .mobile-menu {
+            position: fixed; top: 64px; right: 0; bottom: 0; width: 280px; background: white;
+            border-left: 1px solid var(--border); transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 40;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .mobile-menu.open { transform: translateX(0); }
+        .reveal { opacity: 0; transform: translateY(24px); transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+        .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%); border-radius: 3px; transition: width 0.3s ease; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+        .speed-value.speed-slow { background: linear-gradient(135deg, #EF4444 0%, #F87171 100%); -webkit-background-clip: text; background-clip: text; }
+        .speed-value.speed-medium { background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); -webkit-background-clip: text; background-clip: text; }
+        .speed-value.speed-fast { background: linear-gradient(135deg, #10B981 0%, #34D399 100%); -webkit-background-clip: text; background-clip: text; }
+        .speed-value.speed-excellent { background: linear-gradient(135deg, #059669 0%, #10B981 100%); -webkit-background-clip: text; background-clip: text; }
+    </style>
+</head>
+<body class="bg-main">
+    <div class="grid-pattern min-h-screen">
+        <!-- Header -->
+        <header class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg border-b border-border h-16">
+            <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+                <div class="flex items-center justify-between h-full">
+                    <!-- Logo -->
+                    <a href="#" class="flex items-center gap-2.5" aria-label="Always - Accueil">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center shadow-lg shadow-primary/20">
+                            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <span class="font-display font-bold text-xl text-dark">Always</span>
+                    </a>
+
+                    <!-- Desktop Menu -->
+                    <div class="hidden md:flex items-center gap-6">
+                        <a href="#" class="text-dark font-medium hover:text-primary transition-colors">Accueil</a>
+                        <a href="#test" class="text-muted font-medium hover:text-primary transition-colors">Test Internet</a>
+                        <a href="#about" class="text-muted font-medium hover:text-primary transition-colors">À propos</a>
+                        
+                        <div id="clock" class="text-sm font-semibold text-muted border border-border px-3 py-1 rounded-lg bg-white">00:00</div>
+
+                        <button id="installBtn" class="pwa-btn">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Installer
+                        </button>
+
+                        <button id="updateBtn" class="btn-update">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Mettre à jour
+                        </button>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <div class="flex items-center gap-3 md:hidden">
+                        <div id="clockMobile" class="text-sm font-semibold text-dark">00:00</div>
+
+                        <button id="updateBtnMobile" class="pwa-btn p-2 rounded-lg bg-green-600 text-white" aria-label="Mettre à jour">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        </button>
+
+                        <button id="installBtnMobile" class="pwa-btn p-2 rounded-lg bg-primary text-white" aria-label="Installer l'application">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        </button>
+
+                        <button id="mobileMenuBtn" class="p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Menu" aria-expanded="false">
+                            <svg class="w-6 h-6 text-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu">
+            <div class="p-6 space-y-2">
+                <a href="#" class="block py-3 px-4 rounded-xl text-dark font-medium hover:bg-red-50 hover:text-primary transition-all">Accueil</a>
+                <a href="#test" class="block py-3 px-4 rounded-xl text-muted font-medium hover:bg-red-50 hover:text-primary transition-all">Test Internet</a>
+                <a href="#about" class="block py-3 px-4 rounded-xl text-muted font-medium hover:bg-red-50 hover:text-primary transition-all">À propos</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="pt-16">
+            <!-- Hero Section -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-dark leading-tight mb-6 animate-fade-in">
+                        Test de vitesse Internet
+                    </h1>
+                    <p class="text-lg sm:text-xl text-muted leading-relaxed animate-fade-in animate-delay-1">
+                        Testez la vitesse de votre connexion internet en temps réel et découvrez votre vitesse de téléchargement.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Speed Test Section -->
+            <section id="test" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                <div class="card p-8 lg:p-12 reveal">
+                    <div class="flex flex-col items-center">
+                        <!-- Speed Gauge -->
+                        <div class="speed-gauge-container mb-8" id="gaugeContainer">
+                            <div class="gauge-glow-container" id="glowContainer"></div>
+                            <svg viewBox="0 0 200 200" class="w-full h-full relative z-10">
+                                <defs>
+                                    <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#E53935"/>
+                                        <stop offset="50%" stop-color="#FF1744"/>
+                                        <stop offset="100%" stop-color="#FF5252"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 30 150 A 70 70 0 1 1 170 150" class="gauge-track"/>
+                                <path d="M 30 150 A 70 70 0 1 1 170 150" class="gauge-progress gauge-glow" id="gaugeProgress" stroke="url(#gaugeGradient)" stroke-dasharray="330" stroke-dashoffset="330"/>
+                            </svg>
+                            <div class="speed-needle needle-idle" id="speedNeedle"></div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center z-20">
+                                <span class="speed-value" id="speedValue">0</span>
+                                <span class="text-muted font-medium mt-1" id="speedUnit">Mbps</span>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="flex items-center gap-3 mb-6 h-6">
+                            <div class="status-dot" id="statusDot"></div>
+                            <span class="text-muted font-medium" id="statusText">Prêt à tester</span>
+                        </div>
+
+                        <!-- Start Button -->
+                        <button id="startBtn" class="btn-primary text-lg mb-10">
+                            <span id="btnText">Lancer le test de vitesse</span>
+                        </button>
+
+                        <!-- Results -->
+                        <div id="resultsSection" class="w-full max-w-2xl hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="result-card rounded-2xl p-6 text-center">
+                                    <div class="flex items-center justify-center gap-2 mb-3">
+                                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                                        </svg>
+                                        <span class="text-sm font-medium text-muted">Téléchargement</span>
+                                    </div>
+                                    <div class="text-3xl font-bold text-dark font-display" id="resultSpeed">0</div>
+                                    <div class="text-sm text-muted mt-1" id="resultUnit">Mbps</div>
+                                </div>
+                                <div class="result-card rounded-2xl p-6 text-center">
+                                    <div class="flex items-center justify-center gap-2 mb-3">
+                                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/>
+                                        </svg>
+                                        <span class="text-sm font-medium text-muted">Transfert</span>
+                                    </div>
+                                    <div class="text-3xl font-bold text-dark font-display" id="resultMBps">0</div>
+                                    <div class="text-sm text-muted mt-1">MB/s</div>
+                                </div>
+                            </div>
+                            <div class="mt-6 p-5 bg-surface rounded-xl border border-border">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-medium text-dark">Qualité de connexion</span>
+                                    <span class="text-sm font-semibold" id="qualityLabel">--</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="qualityBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Explanation Section (MODIFIED) -->
+            <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+                <div class="card p-8 lg:p-12 reveal">
+                    <h2 class="font-display text-2xl lg:text-3xl font-bold text-dark mb-8">Comprendre votre vitesse Internet</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <div class="space-y-6">
+                            <!-- Définition 1: Mbps -->
+                            <div class="flex gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark mb-2">Qu'est-ce que Mbps ?</h3>
+                                    <p class="text-muted text-sm leading-relaxed">
+                                        L'unité <strong>Mbps (Mégabits par seconde)</strong> mesure le débit de votre connexion internet. À ne pas confondre avec les Mo (Mégaoctets) utilisés pour la taille des fichiers. <br><br>
+                                        <em>Exemple concret :</em> Une connexion de 100 Mbps signifie que 100 millions de bits peuvent transiter chaque seconde. Plus ce chiffre est élevé, plus vos pages web, vidéos et fichiers se chargent rapidement.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Définition 2: Mbps vs MB/s -->
+                            <div class="flex gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark mb-2">Calculer sa vitesse réelle de téléchargement</h3>
+                                    <p class="text-muted text-sm leading-relaxed">
+                                        Les FAI affichent des débits en <strong>Mbps</strong>, mais votre ordinateur affiche souvent des <strong>Mo/s (Mégaoctets par seconde)</strong>. <br><br>
+                                        La formule est simple : <strong>1 Octet = 8 bits</strong>. Pour obtenir votre vitesse de téléchargement réelle, divisez le débit affiché par 8.<br>
+                                        <span class="block mt-2 text-primary font-medium">Exemple : 100 Mbps ÷ 8 = 12,5 Mo/s.</span> <br>
+                                        <em>Cela signifie qu'un fichier de 1 Go se téléchargera en environ 1 minute 20 secondes.</em>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Définition 3: Streaming -->
+                            <div class="flex gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark mb-2">Impact sur le streaming et la maison</h3>
+                                    <p class="text-muted text-sm leading-relaxed">
+                                        La vitesse influence directement la qualité d'image. Pour une vidéo en <strong>HD (720p/1080p)</strong>, 5 Mbps suffisent. Pour la <strong>4K (Ultra HD)</strong>, il faut au moins 25 Mbps.<br><br>
+                                        Si vous êtes plusieurs à la maison (télétravail, jeux vidéo, streaming simultané), un débit élevé (Fibre > 300 Mbps) évite les ralentissements et les coupures.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tableau des vitesses -->
+                        <div class="bg-gradient-to-br from-primary/5 to-transparent rounded-2xl p-6 border border-primary/10">
+                            <h3 class="font-semibold text-dark mb-5">Vitesse recommandée selon l'usage</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between py-3 border-b border-border">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+                                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="text-sm text-dark">Navigation web & Email</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-muted">1-5 Mbps</span>
+                                </div>
+                                <div class="flex items-center justify-between py-3 border-b border-border">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="text-sm text-dark">Streaming HD (1080p)</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-muted">5-10 Mbps</span>
+                                </div>
+                                <div class="flex items-center justify-between py-3 border-b border-border">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
+                                            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="text-sm text-dark">Streaming 4K / UHD</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-muted">25+ Mbps</span>
+                                </div>
+                                <div class="flex items-center justify-between py-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                                            <svg class="w-4 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="text-sm text-dark">Jeux en ligne</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-muted">10-25 Mbps</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-border bg-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <span class="font-display font-bold text-lg text-dark">Always</span>
+                    </div>
+                    <p class="text-muted text-sm text-center">
+                        Always — outils intelligents pour le web.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 1. HORLOGE
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            const clockDesktop = document.getElementById('clock');
+            const clockMobile = document.getElementById('clockMobile');
+            if (clockDesktop) clockDesktop.textContent = timeString;
+            if (clockMobile) clockMobile.textContent = timeString;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // 2. PWA LOGIC
+        let newWorker;
+        let isUpdateAvailable = false;
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("service-worker.js")
+                    .then((registration) => {
+                        console.log("SW enregistré:", registration.scope);
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    isUpdateAvailable = true;
+                                    showUpdateUI();
+                                }
+                            });
+                        });
+                    })
+                    .catch((error) => console.log("Info: Fichier service-worker.js non trouvé."));
+                navigator.serviceWorker.ready.then((registration) => {
+                    if (registration.waiting) { isUpdateAvailable = true; showUpdateUI(); }
+                });
+            });
+        }
+        function showUpdateUI() {
+            const btns = [document.getElementById('updateBtn'), document.getElementById('updateBtnMobile')];
+            btns.forEach(btn => { if(btn) btn.style.display = 'flex'; });
+        }
+        function triggerUpdate() {
+            if (!isUpdateAvailable && !newWorker) { window.location.reload(); return; }
+            if (navigator.serviceWorker.controller) { navigator.serviceWorker.controller.postMessage({ action: 'SKIP_WAITING' }); }
+        }
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!refreshing) { refreshing = true; window.location.reload(); }
+        });
+        document.getElementById('updateBtn')?.addEventListener('click', triggerUpdate);
+        document.getElementById('updateBtnMobile')?.addEventListener('click', triggerUpdate);
+
+        // 3. INSTALL BUTTON
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+        const installBtnMobile = document.getElementById('installBtnMobile');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if(installBtn) { installBtn.style.display = 'inline-flex'; installBtn.classList.add('animate-pulse'); }
+            if(installBtnMobile) installBtnMobile.style.display = 'flex';
+        });
+        function handleInstall(e) {
+            if(installBtn) { installBtn.style.display = 'none'; installBtn.classList.remove('animate-pulse'); }
+            if(installBtnMobile) installBtnMobile.style.display = 'none';
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') console.log('Installation acceptée');
+                    deferredPrompt = null;
+                });
+            }
+        }
+        if(installBtn) installBtn.addEventListener('click', handleInstall);
+        if(installBtnMobile) installBtnMobile.addEventListener('click', handleInstall);
+
+        // 4. SPEED TEST LOGIC
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const startBtn = document.getElementById('startBtn');
+            const btnText = document.getElementById('btnText');
+            const speedValue = document.getElementById('speedValue');
+            const speedUnit = document.getElementById('speedUnit');
+            const gaugeProgress = document.getElementById('gaugeProgress');
+            const gaugeContainer = document.getElementById('gaugeContainer');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const resultsSection = document.getElementById('resultsSection');
+            const resultSpeed = document.getElementById('resultSpeed');
+            const resultUnit = document.getElementById('resultUnit');
+            const resultMBps = document.getElementById('resultMBps');
+            const qualityLabel = document.getElementById('qualityLabel');
+            const qualityBar = document.getElementById('qualityBar');
+            const speedNeedle = document.getElementById('speedNeedle');
+            const glowContainer = document.getElementById('glowContainer');
+
+            // Mobile Menu
+            if(mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('open');
+                    mobileMenuBtn.setAttribute('aria-expanded', mobileMenu.classList.contains('open'));
+                });
+            }
+            document.querySelectorAll('#mobileMenu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.remove('open');
+                    if(mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+
+            let isTestRunning = false;
+            if(startBtn) startBtn.addEventListener('click', () => { if (!isTestRunning) runRealSpeedTest(); });
+
+            function updateNeedle(mbpsSpeed) {
+                if (!speedNeedle) return;
+                const maxSpeed = 150;
+                const percentage = Math.min(mbpsSpeed / maxSpeed, 1);
+                const angle = -135 + (percentage * 270);
+                speedNeedle.style.transform = `rotate(${angle}deg)`;
+            }
+
+            function updateGlow(mbpsSpeed) {
+                if (!glowContainer) return;
+                glowContainer.classList.remove('speed-slow', 'speed-medium', 'speed-fast', 'speed-excellent');
+                if (mbpsSpeed >= 50) glowContainer.classList.add('speed-excellent');
+                else if (mbpsSpeed >= 20) glowContainer.classList.add('speed-fast');
+                else if (mbpsSpeed >= 5) glowContainer.classList.add('speed-medium');
+                else glowContainer.classList.add('speed-slow');
+            }
+
+            function updateSpeedTextColor(mbpsSpeed) {
+                if (!speedValue) return;
+                speedValue.classList.remove('speed-slow', 'speed-medium', 'speed-fast', 'speed-excellent');
+                if (mbpsSpeed >= 50) speedValue.classList.add('speed-excellent');
+                else if (mbpsSpeed >= 20) speedValue.classList.add('speed-fast');
+                else if (mbpsSpeed >= 5) speedValue.classList.add('speed-medium');
+                else speedValue.classList.add('speed-slow');
+            }
+
+            function vibrate(pattern) { if (navigator.vibrate) navigator.vibrate(pattern); }
+
+            function playFinishSound() {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(1320, audioContext.currentTime + 0.2);
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + 0.05);
+                    gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.15);
+                    gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.4);
+                } catch (e) {}
+            }
+
+            function formatSpeed(mbpsSpeed) {
+                return mbpsSpeed >= 1 
+                    ? { value: Math.round(mbpsSpeed), unit: 'Mbps' } 
+                    : { value: Math.round(mbpsSpeed * 1000), unit: 'Kbps' };
+            }
+
+            function updateDisplay(mbpsSpeed) {
+                const formatted = formatSpeed(mbpsSpeed);
+                speedValue.textContent = formatted.value;
+                speedUnit.textContent = formatted.unit;
+                const maxSpeed = 120; 
+                const percentage = Math.min(mbpsSpeed / maxSpeed, 1);
+                const arcLength = 330;
+                const offset = arcLength * (1 - percentage * 0.85);
+                gaugeProgress.style.strokeDashoffset = Math.max(0, offset);
+                updateNeedle(mbpsSpeed);
+                updateGlow(mbpsSpeed);
+                updateSpeedTextColor(mbpsSpeed);
+            }
+
+            async function runRealSpeedTest() {
+                isTestRunning = true;
+                startBtn.disabled = true;
+                btnText.textContent = 'Test en cours...';
+                statusDot.classList.add('active');
+                statusText.textContent = 'Initialisation...';
+                resultsSection.classList.add('hidden');
+                gaugeContainer.classList.add('testing');
+                if (glowContainer) glowContainer.classList.add('testing');
+                if (speedNeedle) speedNeedle.classList.remove('needle-idle');
+                speedUnit.textContent = 'Mbps'; 
+                speedValue.textContent = '0';
+                gaugeProgress.style.strokeDashoffset = '330';
+                updateNeedle(0);
+                vibrate(50);
+
+                const testDuration = 10000;
+                const startTime = performance.now();
+                let totalBytesLoaded = 0;
+                let lastUiUpdate = 0;
+                let speedHistory = [];
+                const testFiles = [
+                    'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.1.3/js/bootstrap.bundle.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+                ];
+                
+                let fileIndex = 0;
+                let currentTestStart = 0;
+                let currentBytesLoaded = 0;
+                let testActive = true;
+
+                async function downloadFile() {
+                    if (!testActive) return;
+                    const url = `${testFiles[fileIndex % testFiles.length]}?t=${Date.now()}`;
+                    fileIndex++;
+                    currentTestStart = performance.now();
+                    currentBytesLoaded = 0;
+                    try {
+                        const response = await fetch(url);
+                        if (!response.ok) throw new Error("Erreur réseau");
+                        const reader = response.body.getReader();
+                        while (testActive) {
+                            const {done, value} = await reader.read();
+                            if (done) break;
+                            currentBytesLoaded += value.length;
+                            totalBytesLoaded += value.length;
+                            const currentTime = performance.now();
+                            const elapsed = currentTime - startTime;
+                            if (currentTime - lastUiUpdate > 100) {
+                                const avgBitsLoaded = totalBytesLoaded * 8;
+                                const avgDurationSeconds = elapsed / 1000;
+                                const avgMbps = avgBitsLoaded / 1000000 / avgDurationSeconds;
+                                const instantDurationSeconds = Math.max((currentTime - lastUiUpdate) / 1000, 0.1);
+                                const instantMbps = (currentBytesLoaded * 8) / 1000000 / instantDurationSeconds;
+                                const displaySpeed = instantMbps * 0.3 + avgMbps * 0.7;
+                                speedHistory.push(displaySpeed);
+                                updateDisplay(displaySpeed);
+                                const remainingTime = Math.max(0, Math.ceil((testDuration - elapsed) / 1000));
+                                statusText.textContent = `Test en cours... ${remainingTime}s restantes`;
+                                lastUiUpdate = currentTime;
+                                currentBytesLoaded = 0;
+                            }
+                            if (elapsed >= testDuration) { testActive = false; break; }
+                        }
+                    } catch (error) { console.log('Erreur fichier, continuation'); }
+                    if (testActive && (performance.now() - startTime) < testDuration) await downloadFile();
+                }
+
+                try {
+                    await downloadFile();
+                    const endTime = performance.now();
+                    const totalDuration = (endTime - startTime) / 1000;
+                    let finalSpeed = 0;
+                    if (totalDuration > 0 && totalBytesLoaded > 0) {
+                        const totalBits = totalBytesLoaded * 8;
+                        finalSpeed = totalBits / 1000000 / totalDuration;
+                    }
+                    if (speedHistory.length > 5) {
+                        const relevantHistory = speedHistory.slice(-Math.floor(speedHistory.length * 0.8));
+                        const avgHistory = relevantHistory.reduce((a, b) => a + b, 0) / relevantHistory.length;
+                        finalSpeed = finalSpeed * 0.5 + avgHistory * 0.5;
+                    }
+                    finishTest(finalSpeed);
+                } catch (error) {
+                    console.error("Erreur test:", error);
+                    statusText.textContent = 'Erreur de connexion';
+                    statusDot.classList.remove('active');
+                    startBtn.disabled = false;
+                    btnText.textContent = 'Réessayer';
+                    gaugeContainer.classList.remove('testing');
+                    if (glowContainer) glowContainer.classList.remove('testing');
+                    vibrate([100, 50, 100]);
+                }
+            }
+
+            function finishTest(finalSpeed) {
+                isTestRunning = false;
+                startBtn.disabled = false;
+                btnText.textContent = 'Relancer le test';
+                statusDot.classList.remove('active');
+                statusText.textContent = 'Test terminé';
+                gaugeContainer.classList.remove('testing');
+                if (glowContainer) glowContainer.classList.remove('testing');
+                vibrate([30, 20, 30, 20, 50]);
+                playFinishSound();
+                updateDisplay(finalSpeed);
+                const formattedResult = formatSpeed(finalSpeed);
+                let displayResult = formattedResult.value;
+                if (formattedResult.unit === 'Mbps' && finalSpeed > 10) displayResult = finalSpeed.toFixed(1);
+                resultSpeed.textContent = displayResult;
+                resultUnit.textContent = formattedResult.unit;
+                resultMBps.textContent = (finalSpeed / 8).toFixed(2);
+                resultsSection.classList.remove('hidden');
+                const quality = getQualityLevel(finalSpeed);
+                qualityLabel.textContent = quality.label;
+                qualityLabel.style.color = quality.color;
+                qualityBar.style.width = quality.percentage + '%';
+                qualityBar.style.background = 'linear-gradient(90deg, ' + quality.color + ', ' + quality.colorEnd + ')';
+            }
+
+            function getQualityLevel(speed) {
+                if (speed >= 100) return { label: 'Excellent', color: '#10B981', colorEnd: '#34D399', percentage: 100 };
+                if (speed >= 50) return { label: 'Très bon', color: '#22C55E', colorEnd: '#4ADE80', percentage: 80 };
+                if (speed >= 20) return { label: 'Bon', color: '#F59E0B', colorEnd: '#FBBF24', percentage: 60 };
+                if (speed >= 5) return { label: 'Moyen', color: '#F97316', colorEnd: '#FB923C', percentage: 40 };
+                return { label: 'Faible', color: '#EF4444', colorEnd: '#F87171', percentage: 20 };
+            }
+
+            gaugeProgress.style.strokeDasharray = '330';
+            gaugeProgress.style.strokeDashoffset = '330';
+            
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+            revealElements.forEach(el => revealObserver.observe(el));
+        });
+    </script>
+</body>
+</html>
